@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Proof Snap! — a poidh bounty-hunting game</title>
+<meta name="description" content="Snap photographic proof of bounties before they expire. A 60-second poidh-themed mobile arcade game.">
+<meta property="og:title" content="Proof Snap! — poidh mobile game (bounty #1584)">
+<meta property="og:description" content="Hunt bounties, snap the proof, dodge the rugpulls. Built for poidh bounty base:1584.">
+<meta property="og:image" content="https://poidh-mobile-game.vercel.app/og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0b0e1d;color:#f4f6ff;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#app{position:relative;width:100%;max-width:480px;height:100dvh;margin:0 auto;background:linear-gradient(180deg,#131a3a 0%,#0b0e1d 55%,#160f2e 100%);overflow:hidden}
+#app::before{content:"";position:absolute;inset:0;background:
+ radial-gradient(220px 220px at 85% 8%,rgba(255,196,64,.20),transparent 70%),
+ radial-gradient(300px 300px at 8% 90%,rgba(96,80,255,.25),transparent 70%);pointer-events:none}
+header{position:relative;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px}
+.logo{font-weight:900;font-size:22px;letter-spacing:.5px}
+.logo span{color:#ffc440}
+.logo small{display:block;font-size:10px;font-weight:600;color:#9aa6d8;letter-spacing:2px}
+.hud{display:flex;gap:8px}
+.pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;font-weight:800;font-size:15px;min-width:76px;text-align:center}
+.pill small{display:block;font-size:9px;color:#9aa6d8;letter-spacing:1.5px;font-weight:700}
+#timerWrap{position:relative;z-index:5;margin:8px 16px 0;height:10px;background:rgba(255,255,255,.10);border-radius:99px;overflow:hidden}
+#timerBar{height:100%;width:100%;background:linear-gradient(90deg,#37e08b,#ffc440);border-radius:99px;transition:width .1s linear}
+#combo{position:relative;z-index:5;text-align:center;height:26px;margin-top:6px;font-weight:900;font-size:17px;color:#ffc440;text-shadow:0 2px 10px rgba(255,196,64,.45)}
+#board{position:absolute;left:0;right:0;top:150px;bottom:64px;z-index:3}
+#viewfinder{position:absolute;inset:6px 12px;border:2px dashed rgba(255,255,255,.16);border-radius:22px;pointer-events:none}
+#viewfinder::after{content:"● REC  PROOF CAM";position:absolute;top:8px;left:12px;font-size:10px;letter-spacing:2px;color:rgba(255,255,255,.45);font-weight:700}
+.card{position:absolute;width:96px;height:118px;border-radius:16px;padding:8px;cursor:pointer;transform:translate(-50%,-50%) scale(0);animation:pop .18s ease-out forwards;box-shadow:0 10px 26px rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.25)}
+@keyframes pop{to{transform:translate(-50%,-50%) scale(1)}}
+.card .emoji{font-size:40px;line-height:1;text-align:center;margin-top:2px}
+.card .name{font-size:11px;font-weight:800;text-align:center;margin-top:4px;line-height:1.15}
+.card .val{font-size:12px;font-weight:900;text-align:center;color:#0b0e1d;background:#ffc440;border-radius:99px;margin:5px 8px 0;padding:1px 0}
+.card .ring{position:absolute;inset:-2px;border-radius:16px;pointer-events:none}
+.card.bounty{background:linear-gradient(160deg,#2b3a8f,#1b2456)}
+.card.gold{background:linear-gradient(160deg,#ffcf4d,#ff9d2e);border-color:#fff3c4}
+.card.gold .name{color:#4a2c00}
+.card.rug{background:linear-gradient(160deg,#5c1630,#33091b);border-color:rgba(255,90,120,.6)}
+.card.rug .val{background:#ff5a78;color:#fff}
+.card.hit{animation:hit .22s ease-out forwards}
+@keyframes hit{to{transform:translate(-50%,-60%) scale(1.25) rotate(-4deg);opacity:0}}
+.card.miss{animation:miss .3s ease-in forwards}
+@keyframes miss{to{transform:translate(-50%,-40%) scale(.7);opacity:0}}
+.float{position:absolute;z-index:6;font-weight:900;font-size:22px;color:#7dffb0;text-shadow:0 2px 8px rgba(0,0,0,.6);transform:translate(-50%,-50%);animation:floatUp .8s ease-out forwards;pointer-events:none}
+.float.bad{color:#ff7d95}
+@keyframes floatUp{to{transform:translate(-50%,-160%);opacity:0}}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:8;pointer-events:none}
+footer{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));font-size:12px;color:#9aa6d8}
+footer a{color:#ffc440;font-weight:700;text-decoration:none}
+#lives{font-size:16px;letter-spacing:2px}
+.overlay{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;background:rgba(8,10,24,.72);backdrop-filter:blur(3px)}
+.overlay h1{font-size:52px;font-weight:900;line-height:1.02}
+.overlay h1 span{color:#ffc440}
+.overlay p{margin:14px 0 4px;color:#c6cdf2;font-size:16px;line-height:1.45;max-width:320px}
+.rules{display:flex;gap:10px;margin:18px 0 6px}
+.rule{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:10px 8px;width:98px;font-size:12px;font-weight:700;line-height:1.3}
+.rule b{display:block;font-size:26px;margin-bottom:4px}
+.btn{margin-top:20px;background:linear-gradient(180deg,#ffd34d,#ff9d2e);color:#231300;border:none;border-radius:999px;padding:16px 44px;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(255,157,46,.45)}
+.btn:active{transform:scale(.96)}
+#finalScore{font-size:64px;font-weight:900;color:#ffc440;line-height:1}
+.hidden{display:none!important}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">📸 PROOF <span>SNAP!</span><small>A POIDH BOUNTY HUNT</small></div>
+    <div class="hud">
+      <div class="pill"><small>SCORE</small><span id="score">0</span></div>
+      <div class="pill"><small>BEST</small><span id="best">0</span></div>
+    </div>
+  </header>
+  <div id="timerWrap"><div id="timerBar"></div></div>
+  <div id="combo"></div>
+  <div id="board"><div id="viewfinder"></div></div>
+  <div id="flash"></div>
+  <footer>
+    <div id="lives">❤️❤️❤️</div>
+    <div>built for <a href="https://poidh.xyz/base/bounty/1584" target="_blank" rel="noopener">poidh bounty #1584</a></div>
+  </footer>
+
+  <div class="overlay" id="startScreen">
+    <h1>PROOF<br><span>SNAP!</span></h1>
+    <p>Bounties are popping up all over town. Snap photographic proof before they expire — the contributors are voting!</p>
+    <div class="rules">
+      <div class="rule"><b>🎯</b>Tap bounties to snap proof</div>
+      <div class="rule"><b>🏆</b>Golden = 50 pts, gone fast</div>
+      <div class="rule"><b>🧨</b>Never tap a rugpull</div>
+    </div>
+    <p>60 seconds · streaks multiply your score</p>
+    <button class="btn" id="startBtn">▶ Start hunting</button>
+  </div>
+
+  <div class="overlay hidden" id="endScreen">
+    <p style="font-weight:800;letter-spacing:2px;color:#9aa6d8">VOTING CLOSED</p>
+    <div id="finalScore">0</div>
+    <p id="endMsg"></p>
+    <p id="endStats"></p>
+    <button class="btn" id="againBtn">↻ Hunt again</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+// Proof Snap! — MIT License. Original code, no external assets.
+const $=id=>document.getElementById(id);
+const board=$("board"),scoreEl=$("score"),bestEl=$("best"),comboEl=$("combo"),
+timerBar=$("timerBar"),livesEl=$("lives"),flash=$("flash"),app=$("app");
+const BOUNTIES=[["🦄","Spot a unicorn"],["🐶","Dog in a hat"],["🍕","Best pizza slice"],["🚲","Trick on a bike"],["🌈","Double rainbow"],["🐱","Cat doing taxes"],["🎸","Street musician"],["🏄","Perfect wave"],["🍦","Giant ice cream"],["🦉","Owl at noon"],["🚀","Rocket launch"],["🐸","Frog choir"]];
+let state="menu",score=0,best=+(localStorage.getItem("proofsnap-best")||0),lives=3,streak=0,timeLeft=60,elapsed=0,spawnT=0,lastTs=0,snapped=0,goldHit=0;
+bestEl.textContent=best;
+let audio=null;
+function beep(f,d,type){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(.12,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d);}catch(e){}}
+function mult(){return streak>=10?4:streak>=6?3:streak>=3?2:1}
+function hud(){scoreEl.textContent=score;livesEl.textContent="❤️".repeat(Math.max(0,lives))+"🖤".repeat(3-Math.max(0,lives));
+ comboEl.textContent=streak>=3?("🔥 "+streak+" streak · x"+mult()):"";}
+function floatText(x,y,txt,bad){const f=document.createElement("div");f.className="float"+(bad?" bad":"");f.textContent=txt;f.style.left=x+"px";f.style.top=y+"px";board.appendChild(f);setTimeout(()=>f.remove(),820);}
+function spawn(){
+  const r=Math.random(),kind=r<.14?"gold":r<.30?"rug":"bounty";
+  const bw=board.clientWidth,bh=board.clientHeight;
+  const x=62+Math.random()*(bw-124),y=76+Math.random()*(bh-150);
+  const el=document.createElement("div");el.className="card "+kind;el.style.left=x+"px";el.style.top=y+"px";
+  let emoji,name,val,life;
+  if(kind==="gold"){emoji="🏆";name="GOLDEN BOUNTY";val="50 PTS";life=Math.max(750,1250-elapsed*9);}
+  else if(kind==="rug"){emoji="🧨";name="RUGPULL!";val="DON'T TAP";life=1500;}
+  else{const b=BOUNTIES[Math.floor(Math.random()*BOUNTIES.length)];emoji=b[0];name=b[1];val="10 PTS";life=Math.max(1050,1900-elapsed*15);}
+  el.innerHTML='<svg class="ring" viewBox="0 0 96 118"><rect x="2" y="2" width="92" height="114" rx="15" fill="none" stroke="'+(kind==="rug"?"#ff5a78":"#ffc440")+'" stroke-width="3" stroke-dasharray="412" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="0" to="412" dur="'+(life/1000)+'s" fill="freeze"/></rect></svg><div class="emoji">'+emoji+'</div><div class="name">'+name+'</div><div class="val">'+val+'</div>';
+  el.dataset.kind=kind;board.appendChild(el);
+  el._timer=setTimeout(()=>{if(!el.isConnected)return;el.classList.add("miss");setTimeout(()=>el.remove(),300);
+    if(kind!=="rug"&&state==="play"){streak=0;hud();}},life);
+  el.addEventListener("pointerdown",ev=>{ev.preventDefault();if(state!=="play"||el._done)return;el._done=true;clearTimeout(el._timer);
+    flash.style.transition="none";flash.style.opacity=.55;requestAnimationFrame(()=>{flash.style.transition="opacity .25s";flash.style.opacity=0;});
+    if(navigator.vibrate)navigator.vibrate(kind==="rug"?[60,40,60]:25);
+    if(kind==="rug"){lives--;streak=0;beep(140,.3,"sawtooth");floatText(x,y,"💥 RUGPULL!",true);app.classList.remove("shake");void app.offsetWidth;app.classList.add("shake");}
+    else{const base=kind==="gold"?50:10,pts=base*mult();score+=pts;streak++;snapped++;if(kind==="gold")goldHit++;
+      beep(kind==="gold"?1180:760+streak*30,.12,"triangle");floatText(x,y,"📸 +"+pts);}
+    el.classList.add("hit");setTimeout(()=>el.remove(),230);hud();
+    if(lives<=0)endGame();});
+}
+function loop(ts){if(state!=="play")return;const dt=Math.min(.05,(ts-lastTs)/1000||0);lastTs=ts;
+  elapsed+=dt;timeLeft-=dt;timerBar.style.width=Math.max(0,timeLeft/60*100)+"%";
+  spawnT-=dt;const interval=Math.max(.40,.80-elapsed*.009);
+  if(spawnT<=0){spawn();if(elapsed>22&&Math.random()<.45)spawn();spawnT=interval;}
+  if(timeLeft<=0){endGame();return;}
+  requestAnimationFrame(loop);}
+function clearCards(){board.querySelectorAll(".card,.float").forEach(e=>{clearTimeout(e._timer);e.remove();});}
+function start(){score=0;lives=3;streak=0;timeLeft=60;elapsed=0;spawnT=0;snapped=0;goldHit=0;clearCards();hud();
+  timerBar.style.width="100%";$("startScreen").classList.add("hidden");$("endScreen").classList.add("hidden");
+  state="play";lastTs=performance.now();spawn();spawn();spawn();requestAnimationFrame(loop);}
+function endGame(){if(state!=="play")return;state="over";clearCards();
+  if(score>best){best=score;localStorage.setItem("proofsnap-best",best);bestEl.textContent=best;}
+  $("finalScore").textContent=score;
+  $("endMsg").textContent=score>=900?"🏆 Contributors voted: BEST CLAIM!":score>=550?"🥈 So close — the pot nearly yours.":score>=300?"📸 Solid proof, hunter.":"🌱 Every legend starts with one snap.";
+  $("endStats").textContent="Snapped "+snapped+" bounties · "+goldHit+" golden · best "+best;
+  $("endScreen").classList.remove("hidden");beep(520,.25,"triangle");setTimeout(()=>beep(780,.3,"triangle"),160);}
+$("startBtn").addEventListener("click",start);
+$("againBtn").addEventListener("click",start);
+hud();
+</script>
+</body>
+</html>
