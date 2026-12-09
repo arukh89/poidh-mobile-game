@@ -1,12 +1,16 @@
-# Proof Snap! — a poidh bounty-hunting game
+# SNAP THE BOUNTY! — a poidh bounty-hunting game
 
 60-second mobile arcade game built for poidh bounty base:1584
 (https://poidh.xyz/base/bounty/1584).
 
-Bounties pop up all over town. Tap to snap photographic proof before
-they expire, grab golden bounties for 50 points, never tap a rugpull.
-Streaks multiply your score up to x4. At the end, five contributors
-vote on your claim — earn their YES votes and take the pot.
+A rotating "PROVE IT:" prompt sets the hunt while bounties pop up all
+over town. Tap to snap photographic proof before they expire, grab
+golden bounties for 50 points, never tap a rugpull. Streaks multiply
+your score up to x4, with a FINAL RUSH in the last 15 seconds. At the
+end, five named contributors stamp YES or NO one by one, each with a
+reason tied to how you played — earn their votes and take the pot.
+Lightweight by design: generated sprite art (zero emoji), no 3D engine,
+runs on any phone browser.
 Share your score or save a claim-card PNG from the results screen.
 
 Play: https://poidh-mobile-game.vercel.app

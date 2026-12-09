@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Proof Snap! — a poidh bounty-hunting game</title>
+<title>SNAP THE BOUNTY! — a poidh bounty-hunting game</title>
 <meta name="description" content="Snap photographic proof of bounties before they expire. A 60-second poidh-themed mobile arcade game.">
-<meta property="og:title" content="Proof Snap! — poidh mobile game (bounty #1584)">
-<meta property="og:description" content="Hunt bounties, snap the proof, dodge the rugpulls. Built for poidh bounty base:1584.">
+<meta property="og:title" content="SNAP THE BOUNTY! — poidh mobile game (bounty #1584)">
+<meta property="og:description" content="Prove it: snap the bounty, dodge the rugpulls, win the contributor vote. Built for poidh bounty base:1584.">
 <meta property="og:image" content="https://poidh-mobile-game.vercel.app/og.jpg">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -20,23 +20,25 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
 #bgShade{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(6,8,22,.55),rgba(6,8,22,.25) 38%,rgba(6,8,22,.62));pointer-events:none}
 #ambient{position:absolute;inset:0;z-index:2;pointer-events:none}
 #app::after{content:"";position:absolute;inset:0;z-index:2;background:radial-gradient(240px 240px at 85% 8%,rgba(255,196,64,.16),transparent 70%),radial-gradient(320px 320px at 8% 92%,rgba(96,80,255,.20),transparent 70%);pointer-events:none}
-header{position:relative;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px}
-.logo{font-weight:900;font-size:19px;white-space:nowrap;letter-spacing:.5px;display:flex;align-items:center;gap:8px}.logo img{width:38px;height:38px;object-fit:contain}.logo .lt{display:block}
+header{position:relative;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px 12px 6px;gap:8px}
+.logo{font-weight:900;font-size:15px;white-space:nowrap;letter-spacing:.5px;display:flex;align-items:center;gap:8px}.logo img{width:32px;height:32px;object-fit:contain}.logo .lt{display:block}
 .logo span{color:#ffc440}
 .logo small{display:block;font-size:9px;white-space:nowrap;font-weight:600;color:#9aa6d8;letter-spacing:2px}
 .hud{display:flex;gap:8px}
-.pill{background:rgba(16,20,48,.55);backdrop-filter:blur(10px);border:1px solid rgba(255,196,64,.45);box-shadow:0 4px 18px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;font-weight:800;font-size:16px;min-width:82px;text-align:center}
+.pill{background:rgba(16,20,48,.55);backdrop-filter:blur(10px);border:1px solid rgba(255,196,64,.45);box-shadow:0 4px 18px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;font-weight:800;font-size:16px;min-width:72px;text-align:center}
 .pill small{display:block;font-size:9px;color:#9aa6d8;letter-spacing:1.5px;font-weight:700}
 #timerWrap{position:relative;z-index:5;margin:8px 16px 0;height:12px;background:rgba(10,12,32,.6);border:1px solid rgba(255,196,64,.35);border-radius:99px;overflow:hidden}
 #seconds{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:2;font-size:10px;font-weight:900;letter-spacing:1px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8)}
 #timerWrap.rush{border-color:#ff5a78;animation:rushpulse .5s ease-in-out infinite alternate}
 @keyframes rushpulse{from{box-shadow:0 0 4px rgba(255,90,120,.4)}to{box-shadow:0 0 16px rgba(255,90,120,.95)}}
 #timerBar{height:100%;width:100%;background:linear-gradient(90deg,#37e08b,#ffc440);border-radius:99px;transition:width .1s linear}
+#prompt{position:relative;z-index:6;width:fit-content;margin:2px auto 0;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(10,12,32,.72);backdrop-filter:blur(8px);border:1px solid rgba(255,196,64,.55);border-radius:999px;padding:7px 16px;font-weight:900;font-size:13px;letter-spacing:1px;color:#ffd34d;box-shadow:0 6px 20px rgba(0,0,0,.45);pointer-events:none;opacity:0}
+#prompt b{color:#fff}
 #combo{position:relative;z-index:5;text-align:center;height:30px;margin-top:7px;font-weight:900;font-size:19px;letter-spacing:1px;color:#ffd34d;text-shadow:0 2px 12px rgba(255,196,64,.65)}
 #announce{position:absolute;left:0;right:0;top:34%;z-index:9;text-align:center;font-size:44px;font-weight:900;letter-spacing:2px;color:#ffd34d;text-shadow:0 4px 26px rgba(255,157,46,.8),0 2px 0 rgba(0,0,0,.4);pointer-events:none;opacity:0}
 #announce.show{animation:announce 1.15s cubic-bezier(.2,1.3,.35,1) forwards}
 @keyframes announce{0%{opacity:0;transform:scale(.5)}22%{opacity:1;transform:scale(1.08)}38%{transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:translateY(-16px) scale(1.02)}}
-#board{position:absolute;left:0;right:0;top:158px;bottom:64px;z-index:3}
+#board{position:absolute;left:0;right:0;top:190px;bottom:64px;z-index:3}
 #viewfinder{position:absolute;inset:6px 12px;border:1.5px solid rgba(255,196,64,.28);border-radius:22px;box-shadow:inset 0 0 60px rgba(0,0,0,.35);pointer-events:none}
 #viewfinder::before{content:"";position:absolute;top:11px;left:12px;width:8px;height:8px;border-radius:50%;background:#ff5a78;box-shadow:0 0 8px #ff5a78;animation:recblink 1.2s steps(2) infinite}
 @keyframes recblink{50%{opacity:.25}}
@@ -79,23 +81,29 @@ header{position:relative;z-index:5;display:flex;justify-content:space-between;al
 footer{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));font-size:12px;color:#9aa6d8}
 footer a{color:#ffc440;font-weight:700;text-decoration:none}
 #lives{display:flex;gap:5px}.pip{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9db1,#ff3355 65%);box-shadow:0 0 7px rgba(255,51,85,.65);transition:transform .25s,background .25s}.pip.off{background:#2a3050;box-shadow:none;transform:scale(.75)}
-.overlay{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;background:rgba(8,10,24,.72);backdrop-filter:blur(3px);animation:panelin .45s cubic-bezier(.2,1.3,.35,1)}
+.overlay{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 28px;overflow-y:auto;background:rgba(8,10,24,.72);backdrop-filter:blur(3px);animation:panelin .45s cubic-bezier(.2,1.3,.35,1)}
 @keyframes panelin{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
 #endScreen .reveal{animation:reveal .6s .15s cubic-bezier(.2,1.4,.35,1) both}
 @keyframes reveal{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
-#trophyWrap{position:relative;width:150px;height:150px;display:flex;align-items:center;justify-content:center}
+#trophyWrap{position:relative;width:112px;height:112px;display:flex;align-items:center;justify-content:center}
 #rays{position:absolute;inset:-46px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,196,64,.30) 0deg 7deg,transparent 7deg 16deg);-webkit-mask-image:radial-gradient(circle,#000 0 42%,transparent 72%);mask-image:radial-gradient(circle,#000 0 42%,transparent 72%);opacity:0;pointer-events:none}
-#trophyImg{width:96px;height:96px;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 10px 24px rgba(255,157,46,.5))}
+#trophyImg{width:76px;height:76px;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 10px 24px rgba(255,157,46,.5))}
 #trophyShine{position:absolute;inset:12px;border-radius:50%;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(-140%);pointer-events:none;z-index:2}
 .spark{position:absolute;z-index:12;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle,#fff8dd,#ffc440 70%);box-shadow:0 0 10px rgba(255,196,64,.95);pointer-events:none}
-#votes{display:flex;gap:8px;margin-top:14px}
-.voter{width:52px;padding:7px 0 5px;border-radius:14px;background:rgba(16,20,48,.55);border:1px solid rgba(255,196,64,.35);font-size:10px;font-weight:900;letter-spacing:1px;color:#9aa6d8}
-.voter img{width:30px;height:30px;object-fit:contain;display:block;margin:0 auto 2px}
+#votes{display:flex;flex-direction:column;gap:6px;margin-top:10px;width:min(380px,92vw)}
+.voter{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 12px 6px 8px;border-radius:14px;background:rgba(16,20,48,.55);border:1px solid rgba(255,196,64,.35);color:#9aa6d8}
+.voter .vtxt{flex:1;min-width:0}
+.voter .vname{display:block;font-size:12px;font-weight:900;letter-spacing:.5px;color:#f4f6ff}
+.voter .vreason{display:block;font-size:12px;font-weight:600;color:#c6cdf2;line-height:1.3;opacity:0}
+.voter .stamp{font-size:15px;font-weight:900;letter-spacing:1px;transform:rotate(-6deg)}
+.voter img{width:36px;height:36px;object-fit:contain;flex:none}
 .voter.yes{color:#7dffb0;border-color:rgba(125,255,176,.7)}
 .voter.no{color:#ff7d95;border-color:rgba(255,125,149,.55)}
 .btnRow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.btn.ghost{background:rgba(16,20,48,.6);color:#ffd34d;border:1.5px solid rgba(255,196,64,.6);box-shadow:none;padding:15px 26px;font-size:17px}
-.overlay h1{font-size:clamp(52px,11dvh,84px);font-weight:900;line-height:1.02;text-shadow:0 6px 34px rgba(255,157,46,.35)}
+.btn.ghost{background:rgba(16,20,48,.6);color:#ffd34d;border:1.5px solid rgba(255,196,64,.6);box-shadow:none;padding:12px 18px;font-size:15px;margin-top:18px}
+#endScreen{justify-content:flex-start;padding-top:26px}
+#endScreen .btn{margin-top:18px}
+.overlay h1{font-size:clamp(42px,13.5vw,68px);font-weight:900;line-height:1.02;text-shadow:0 6px 34px rgba(255,157,46,.35)}
 .overlay h1 span{color:#ffc440}
 .overlay p{margin:16px 0 4px;color:#dbe1ff;font-size:17px;line-height:1.5;max-width:340px}
 .rules{display:flex;gap:10px;margin:18px 0 6px}
@@ -103,11 +111,11 @@ footer a{color:#ffc440;font-weight:700;text-decoration:none}
 .rule img{display:block;width:64px;height:64px;object-fit:contain;margin:0 auto 5px}
 .btn{margin-top:26px;background:linear-gradient(180deg,#ffd34d,#ff9d2e);color:#231300;border:none;border-radius:999px;padding:16px 44px;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(255,157,46,.45)}
 .btn:active{transform:scale(.96)}
-#finalScore{font-size:64px;font-weight:900;color:#ffc440;line-height:1}
+#finalScore{font-size:52px;font-weight:900;color:#ffc440;line-height:1}
 .hidden{display:none!important}
 .shake{animation:shake .3s}
 #muteBtn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#c6cdf2;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:1px;cursor:pointer;padding:5px 9px}
-@media (max-width:360px){.card{width:92px;height:116px}.card .icon img{width:56px;height:56px}.logo{font-size:16px}.pill{min-width:70px;padding:5px 9px}}
+@media (max-width:360px){.card{width:92px;height:116px}.card .icon img{width:56px;height:56px}.logo{font-size:12px;gap:5px}.logo img{width:24px;height:24px}.logo small{font-size:7px;letter-spacing:1px}.pill{min-width:58px;padding:4px 6px;font-size:13px}.hud{gap:5px}header{padding:10px 8px 4px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 </style>
@@ -115,7 +123,7 @@ footer a{color:#ffc440;font-weight:700;text-decoration:none}
 <body>
 <div id="app"><div id="bg"></div><div id="bgShade"></div><canvas id="ambient"></canvas>
   <header>
-    <div class="logo"><img src="assets/icons/camera.webp" alt=""><span class="lt">PROOF <span>SNAP!</span><small>A POIDH BOUNTY HUNT</small></span></div>
+    <div class="logo"><img src="assets/icons/camera.webp" alt=""><span class="lt">SNAP THE <span>BOUNTY!</span><small>A POIDH BOUNTY HUNT</small></span></div>
     <div class="hud">
       <div class="pill"><small>SCORE</small><span id="score">0</span></div>
       <div class="pill"><small>BEST</small><span id="best">0</span></div>
@@ -123,6 +131,7 @@ footer a{color:#ffc440;font-weight:700;text-decoration:none}
   </header>
   <div id="timerWrap"><div id="timerBar"></div><span id="seconds">60s</span></div>
   <div id="combo"></div>
+  <div id="prompt" aria-live="polite"></div>
   <div id="board"><div id="viewfinder"></div></div><div id="announce"></div>
   <div id="flash"></div><div id="vignette"></div>
   <footer>
@@ -131,7 +140,7 @@ footer a{color:#ffc440;font-weight:700;text-decoration:none}
   </footer>
 
   <div class="overlay" id="startScreen">
-    <h1>PROOF<br><span>SNAP!</span></h1>
+    <h1>SNAP THE<br><span>BOUNTY!</span></h1>
     <p>Bounties are popping up all over town. Snap photographic proof before they expire — the contributors are voting!</p>
     <div class="rules">
       <div class="rule"><img src="assets/icons/camera.webp" alt="">Tap bounties to snap proof</div>
@@ -160,14 +169,14 @@ footer a{color:#ffc440;font-weight:700;text-decoration:none}
 <script src="assets/gsap.min.js"></script>
 <script>
 "use strict";
-// Proof Snap! — MIT License. Original code and generated sprite assets.
+// SNAP THE BOUNTY! — MIT License. Original code and generated sprite assets.
 const $=id=>document.getElementById(id);
 const board=$("board"),scoreEl=$("score"),bestEl=$("best"),comboEl=$("combo"),
 timerBar=$("timerBar"),livesEl=$("lives"),flash=$("flash"),app=$("app");
 const BOUNTIES=[["unicorn","Spot a unicorn"],["dog","Dog in a hat"],["pizza","Best pizza slice"],["bicycle","Trick on a bike"],["rainbow","Double rainbow"],["cat","Cat doing taxes"],["guitar","Street musician"],["surfer","Perfect wave"],["icecream","Giant ice cream"],["owl","Owl at noon"],["rocket","Rocket launch"],["frog","Frog choir"]];
 BOUNTIES.concat([["coin"],["firecracker"],["camera"],["trophy"]]).forEach(b=>{const i=new Image();i.src="assets/icons/"+b[0]+".webp";});
-let state="menu",score=0,lives=3,streak=0,timeLeft=60,elapsed=0,spawnT=0,lastTs=0,snapped=0,goldHit=0,muted=false,paused=false,loopGen=0;
-let best=0;try{best=Math.max(0,Math.floor(+localStorage.getItem("proofsnap-best"))||0);}catch(e){}
+let state="menu",score=0,lives=3,streak=0,timeLeft=60,elapsed=0,spawnT=0,lastTs=0,snapped=0,goldHit=0,rugHit=0,bestStreak=0,muted=false,paused=false,loopGen=0;
+let best=0;try{best=Math.max(0,Math.floor(+(localStorage.getItem("snapthebounty-best")||localStorage.getItem("proofsnap-best")))||0);}catch(e){}
 const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
 bestEl.textContent=best;
 let audio=null;
@@ -185,6 +194,12 @@ function burst(x,y,gold){if(reducedMotion)return;const cols=gold?["#ffc440","#ff
  q.style.setProperty("--dx",Math.cos(a)*d+"px");q.style.setProperty("--dy",(Math.sin(a)*d-24)+"px");board.appendChild(q);setTimeout(()=>q.remove(),580);}}
 function announce(txt){const a=$("announce");a.textContent=txt;a.classList.remove("show");void a.offsetWidth;a.classList.add("show");}
 function floatText(x,y,txt,bad){const f=document.createElement("div");f.className="float"+(bad?" bad":"");f.textContent=txt;f.style.left=x+"px";f.style.top=y+"px";board.appendChild(f);setTimeout(()=>f.remove(),820);}
+const PROMPTS=["a unicorn exists","the dog wears a hat","that pizza is the best in town","the bike trick landed","a double rainbow happened","the cat does taxes","the street gig drew a crowd","the wave was perfect","the ice cream is giant","an owl hunts at noon","the rocket really launched","the frog choir can sing","golden bounties are real","you never tap a rugpull","your thumb is faster than the timer","the contributors will vote YES","streaks pay x4","the proof cam never lies","sixty seconds is plenty","the pot belongs to you","bounties hide in plain sight","a camera beats a claim","the town is full of proof","one thumb can win it all","the final rush is yours","every snap tells the truth","the vote swings your way","proof beats promises"];
+let promptIdx=-1,promptAt=0;
+function nextPrompt(reset){const el=$("prompt");let n;do{n=Math.floor(Math.random()*PROMPTS.length);}while(n===promptIdx);promptIdx=n;promptAt=elapsed;
+ el.innerHTML="PROVE IT: <b>"+PROMPTS[n]+"</b>";
+ if(window.gsap&&!reducedMotion&&!reset)gsap.fromTo(el,{y:-16,opacity:0},{y:0,opacity:1,duration:.45,ease:"back.out(2)"});
+ else el.style.opacity=1;}
 function spawn(){
   const r=Math.random();let kind=r<.10?"gold":r<.26?"rug":"bounty";
   if(kind==="rug"){const ks=[...board.querySelectorAll(".card:not(.hit):not(.miss)")].map(c=>c.dataset.kind);
@@ -217,10 +232,10 @@ function spawn(){
   el.addEventListener("pointerdown",ev=>{ev.preventDefault();if(state!=="play"||el._done)return;el._done=true;clearTimeout(el._timer);clearTimeout(el._urgentTimer);
     if(!reducedMotion){flash.style.transition="none";flash.style.opacity=.55;}requestAnimationFrame(()=>{flash.style.transition="opacity .25s";flash.style.opacity=0;});
     if(navigator.vibrate)navigator.vibrate(kind==="rug"?[60,40,60]:25);
-    if(kind==="rug"){lives--;streak=0;beep(140,.3,"sawtooth");floatText(x,y,"RUGPULL!",true);app.classList.remove("shake");void app.offsetWidth;app.classList.add("shake");
+    if(kind==="rug"){lives--;rugHit++;streak=0;beep(140,.3,"sawtooth");floatText(x,y,"RUGPULL!",true);app.classList.remove("shake");void app.offsetWidth;app.classList.add("shake");
       const vg=$("vignette");vg.classList.remove("pulse");void vg.offsetWidth;vg.classList.add("pulse");}
-    else{const base=kind==="gold"?50:10,pts=base*mult(),mBefore=mult();score+=pts;streak++;snapped++;if(kind==="gold")goldHit++;
-      if(mult()>mBefore)announce("STREAK x"+mult()+"!");
+    else{const base=kind==="gold"?50:10,pts=base*mult(),mBefore=mult();score+=pts;streak++;bestStreak=Math.max(bestStreak,streak);snapped++;if(kind==="gold")goldHit++;
+      if(mult()>mBefore){announce("STREAK x"+mult()+"!");if(elapsed-promptAt>=6)nextPrompt();}
       beep(kind==="gold"?1180:760+streak*30,.12,"triangle");floatText(x,y,"+"+pts);burst(x,y,kind==="gold");}
     el.classList.add("hit");setTimeout(()=>el.remove(),230);hud();
     if(lives<=0)endGame();});
@@ -230,6 +245,7 @@ function loop(ts){if(state!=="play"||paused)return;const dt=Math.min(.05,(ts-las
   $("seconds").textContent=Math.max(0,Math.ceil(timeLeft))+"s";
   const rush=timeLeft<=15&&timeLeft>0;
   if(rush&&!loop._rush){loop._rush=true;$("timerWrap").classList.add("rush");announce("FINAL RUSH!");}
+  if(elapsed-promptAt>=15)nextPrompt();
   spawnT-=dt;const area=board.clientWidth*board.clientHeight;
   const target=Math.max(4,Math.min(9,Math.round(area/45000)));
   const active=board.querySelectorAll(".card:not(.hit):not(.miss)").length;
@@ -239,19 +255,30 @@ function loop(ts){if(state!=="play"||paused)return;const dt=Math.min(.05,(ts-las
   if(timeLeft<=0){endGame();return;}
   const g=loopGen;requestAnimationFrame(ts=>{if(g===loopGen)loop(ts);});}
 function clearCards(){app.querySelectorAll(".spark").forEach(e=>e.remove());if(window.gsap)gsap.killTweensOf("#rays,#trophyImg,#trophyShine");board.querySelectorAll(".card,.float,.particle").forEach(e=>{clearTimeout(e._timer);e.remove();});}
-function start(){if(state==="play"&&!paused&&performance.now()-start._t<400)return;start._t=performance.now();paused=false;$("pauseScreen").classList.add("hidden");score=0;lives=3;streak=0;timeLeft=60;elapsed=0;spawnT=0;snapped=0;goldHit=0;clearCards();hud();
+function start(){if(state==="play"&&!paused&&performance.now()-start._t<400)return;start._t=performance.now();paused=false;$("pauseScreen").classList.add("hidden");score=0;lives=3;streak=0;timeLeft=60;elapsed=0;spawnT=0;snapped=0;goldHit=0;rugHit=0;bestStreak=0;clearCards();nextPrompt(true);hud();
   timerBar.style.width="100%";$("startScreen").classList.add("hidden");$("endScreen").classList.add("hidden");
   state="play";loop._rush=false;$("timerWrap").classList.remove("rush");$("seconds").textContent="60s";shownScore=0;scoreEl.textContent="0";
   lastTs=performance.now();const g=++loopGen;
   const initN=Math.max(4,Math.min(8,Math.round(board.clientWidth*board.clientHeight/52000)));
   for(let i=0;i<initN;i++)spawn();requestAnimationFrame(ts=>{if(g===loopGen)loop(ts);});}
-function endGame(){if(state!=="play")return;state="over";clearCards();
-  if(score>best){best=score;try{localStorage.setItem("proofsnap-best",best);}catch(e){}bestEl.textContent=best;}
+function endGame(){if(state!=="play")return;state="over";clearCards();$("prompt").style.opacity=0;
+  if(score>best){best=score;try{localStorage.setItem("snapthebounty-best",best);}catch(e){}bestEl.textContent=best;}
   const yes=score>=1600?5:score>=800?4:score>=350?3:score>=150?2:1;
   $("endMsg").textContent=score>=3000?"Contributors voted: BEST CLAIM! The pot is yours.":score>=1600?"Claim approved by the contributors!":score>=800?"Approved, but the pot went to a sharper hunter.":score>=350?"Three yes votes. So close to the pot.":"Every legend starts with one snap.";
-  $("endStats").textContent="Snapped "+snapped+" bounties \u00b7 "+goldHit+" golden \u00b7 best "+best;
-  const faces=["owl","cat","dog","frog","unicorn"];
-  $("votes").innerHTML=faces.map((f,i)=>'<div class="voter" data-yes="'+(i<yes?1:0)+'"><img src="assets/icons/'+f+'.webp" alt=""><span>...</span></div>').join("");
+  $("endStats").textContent="Snapped "+snapped+" bounties \u00b7 "+goldHit+" golden \u00b7 "+rugHit+" rugpulls \u00b7 best "+best;
+  const VOTERS=[["owl","Professor Hoot"],["cat","Captain Whiskers"],["dog","Biscuit"],["frog","Freddie Frog"],["unicorn","Lady Prism"]];
+  const yesPool=[score>=3000?"Best claim I have seen all week.":"The proof speaks for itself.",
+    rugHit===0?"Clean run. Not one rugpull tapped.":rugHit===1?"One rugpull tapped, still standing.":"Survived "+rugHit+" rugpulls. Barely.",
+    goldHit>=2?goldHit+" golden bounties. Sharp eyes.":goldHit===1?"Caught the golden bounty. Quick thumb.":"Steady snaps from start to finish.",
+    bestStreak>=10?"A x4 streak? Take my vote.":bestStreak>=6?"That streak carried the claim.":"Consistent hunting, no panic.",
+    snapped>=25?snapped+" proofs in sixty seconds. Wow.":"Every snap landed before the ring ran out."];
+  const noPool=[rugHit>=2?rugHit+" rugpulls tapped. Careless.":"The proof was too thin this time.",
+    goldHit===0?"Not one golden bounty caught.":"Golden bounties slipped away.",
+    snapped<12?"Too few snaps to judge fairly.":"Busy thumb, shaky aim.",
+    bestStreak<3?"No streak ever got going.":"The streak died when it mattered.",
+    score<350?"Come back with stronger proof.":"Close, but the pot needs more."];
+  $("votes").innerHTML=VOTERS.map((v,i)=>{const y=i<yes;
+    return '<div class="voter" data-yes="'+(y?1:0)+'"><img src="assets/icons/'+v[0]+'.webp" alt=""><span class="vtxt"><span class="vname">'+v[1]+'</span><span class="vreason">'+(y?yesPool[i]:noPool[i])+'</span></span><span class="stamp">...</span></div>';}).join("");
   $("endScreen").classList.remove("hidden");beep(520,.25,"triangle");setTimeout(()=>beep(780,.3,"triangle"),160);
   const fs=$("finalScore");fs.textContent="0";
   if(window.gsap&&!reducedMotion){
@@ -261,14 +288,17 @@ function endGame(){if(state!=="play")return;state="over";clearCards();
     const o={v:0};gsap.to(o,{v:score,duration:1.1,ease:"power3.out",onUpdate:()=>fs.textContent=Math.round(o.v)});
     document.querySelectorAll(".voter").forEach((v,i)=>{
       gsap.fromTo(v,{y:18,opacity:0,scale:.8},{y:0,opacity:1,scale:1,duration:.45,delay:.55+i*.32,ease:"back.out(2)",
-        onStart:()=>{const y=v.dataset.yes==="1";v.classList.add(y?"yes":"no");v.querySelector("span").textContent=y?"YES":"NO";beep(y?880:300,.12,"triangle");}});});
+        onStart:()=>{const y=v.dataset.yes==="1";v.classList.add(y?"yes":"no");const st=v.querySelector(".stamp");st.textContent=y?"YES":"NO";
+          gsap.fromTo(st,{scale:2.2,rotation:-18,opacity:0},{scale:1,rotation:-6,opacity:1,duration:.4,ease:"elastic.out(1,.5)"});
+          gsap.to(v.querySelector(".vreason"),{opacity:1,duration:.5,delay:.18});
+          beep(y?880:300,.12,"triangle");}});});
     if(score>=800){const wrap=$("trophyWrap").getBoundingClientRect(),ar=app.getBoundingClientRect();
       for(let i=0;i<26;i++){const q=document.createElement("div");q.className="spark";
         q.style.left=(wrap.left-ar.left+wrap.width/2)+"px";q.style.top=(wrap.top-ar.top+wrap.height/2)+"px";app.appendChild(q);
         const a=Math.random()*6.283,d=70+Math.random()*130;
         gsap.to(q,{x:Math.cos(a)*d,y:Math.sin(a)*d-30,opacity:0,scale:.3,duration:1+Math.random()*.7,delay:.25,ease:"power2.out",onComplete:()=>q.remove()});}}
   }else{fs.textContent=score;
-    document.querySelectorAll(".voter").forEach(v=>{const y=v.dataset.yes==="1";v.classList.add(y?"yes":"no");v.querySelector("span").textContent=y?"YES":"NO";});}}
+    document.querySelectorAll(".voter").forEach(v=>{const y=v.dataset.yes==="1";v.classList.add(y?"yes":"no");v.querySelector(".stamp").textContent=y?"YES":"NO";v.querySelector(".vreason").style.opacity=1;});}}
 function setPaused(p){if(state!=="play"||paused===p)return;paused=p;board.style.setProperty("animation-play-state",p?"paused":"running");
   board.querySelectorAll(".card,.card .icon img,.particle,.float").forEach(e=>e.style.animationPlayState=p?"paused":"running");
   $("bg").style.animationPlayState=p?"paused":"running";
@@ -287,14 +317,14 @@ $("resumeBtn").addEventListener("click",()=>setPaused(false));
 $("muteBtn").addEventListener("click",()=>{muted=!muted;$("muteBtn").textContent=muted?"SOUND OFF":"SOUND ON";});
 $("startBtn").addEventListener("click",start);
 $("againBtn").addEventListener("click",start);
-$("shareBtn").addEventListener("click",async()=>{const txt="I scored "+score+" in Proof Snap!, the poidh bounty-hunting game. Snap the proof, dodge the rugpulls:";
+$("shareBtn").addEventListener("click",async()=>{const txt="I scored "+score+" in SNAP THE BOUNTY!, the poidh bounty-hunting game. Prove it, dodge the rugpulls, win the vote:";
   const url="https://poidh-mobile-game.vercel.app/?score="+score;
-  try{if(navigator.share)await navigator.share({title:"Proof Snap!",text:txt,url});
+  try{if(navigator.share)await navigator.share({title:"SNAP THE BOUNTY!",text:txt,url});
     else{await navigator.clipboard.writeText(txt+" "+url);$("shareBtn").textContent="Copied!";setTimeout(()=>$("shareBtn").textContent="Share score",1800);}}catch(e){}});
 $("cardBtn").addEventListener("click",()=>{const cv=document.createElement("canvas");cv.width=900;cv.height=1125;const c=cv.getContext("2d");
   const g=c.createLinearGradient(0,0,0,1125);g.addColorStop(0,"#141a3d");g.addColorStop(1,"#0b0e1d");c.fillStyle=g;c.fillRect(0,0,900,1125);
   c.strokeStyle="#ffc440";c.lineWidth=6;c.strokeRect(36,36,828,1053);
-  c.textAlign="center";c.fillStyle="#ffc440";c.font="900 64px system-ui,sans-serif";c.fillText("PROOF SNAP!",450,150);
+  c.textAlign="center";c.fillStyle="#ffc440";c.font="900 58px system-ui,sans-serif";c.fillText("SNAP THE BOUNTY!",450,150);
   c.fillStyle="#9aa6d8";c.font="700 30px system-ui,sans-serif";c.fillText("A POIDH BOUNTY HUNT",450,200);
   const img=new Image();img.onload=()=>{c.drawImage(img,300,240,300,300);
     c.fillStyle="#fff";c.font="900 150px system-ui,sans-serif";c.fillText(score,450,730);
@@ -302,7 +332,7 @@ $("cardBtn").addEventListener("click",()=>{const cv=document.createElement("canv
     c.fillText("Snapped "+snapped+" bounties \u00b7 "+goldHit+" golden",450,810);
     c.fillStyle="#ffc440";c.font="800 34px system-ui,sans-serif";c.fillText("built for poidh bounty #1584",450,920);
     c.fillStyle="#9aa6d8";c.font="600 30px system-ui,sans-serif";c.fillText("poidh-mobile-game.vercel.app",450,975);
-    const a=document.createElement("a");a.download="proof-snap-claim-card.png";a.href=cv.toDataURL("image/png");a.click();};
+    const a=document.createElement("a");a.download="snap-the-bounty-claim-card.png";a.href=cv.toDataURL("image/png");a.click();};
   img.src="assets/icons/trophy.webp";});
 hud();
 // Ambient gold sparkles (transform/opacity-class work only, pause + reduced-motion safe)
