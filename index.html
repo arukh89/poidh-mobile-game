@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Proof Snap! — a poidh bounty-hunting game</title>
 <meta name="description" content="Snap photographic proof of bounties before they expire. A 60-second poidh-themed mobile arcade game.">
 <meta property="og:title" content="Proof Snap! — poidh mobile game (bounty #1584)">
@@ -65,6 +65,8 @@ footer a{color:#ffc440;font-weight:700;text-decoration:none}
 #finalScore{font-size:64px;font-weight:900;color:#ffc440;line-height:1}
 .hidden{display:none!important}
 .shake{animation:shake .3s}
+#muteBtn{background:none;border:none;font-size:18px;cursor:pointer;padding:4px}
+@media (prefers-reduced-motion:reduce){.card,.card.hit,.card.miss,.float,.shake{animation-duration:.01s!important}}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 </style>
 </head>
@@ -82,7 +84,7 @@ footer a{color:#ffc440;font-weight:700;text-decoration:none}
   <div id="board"><div id="viewfinder"></div></div>
   <div id="flash"></div>
   <footer>
-    <div id="lives">❤️❤️❤️</div>
+    <div style="display:flex;align-items:center;gap:6px"><div id="lives">❤️❤️❤️</div><button id="muteBtn" aria-label="Toggle sound">🔊</button></div>
     <div>built for <a href="https://poidh.xyz/base/bounty/1584" target="_blank" rel="noopener">poidh bounty #1584</a></div>
   </footer>
 
@@ -96,6 +98,12 @@ footer a{color:#ffc440;font-weight:700;text-decoration:none}
     </div>
     <p>60 seconds · streaks multiply your score</p>
     <button class="btn" id="startBtn">▶ Start hunting</button>
+  </div>
+
+  <div class="overlay hidden" id="pauseScreen">
+    <h1>⏸️ <span>PAUSED</span></h1>
+    <p>The hunt is frozen. Your timer and cards are exactly where you left them.</p>
+    <button class="btn" id="resumeBtn">▶ Resume</button>
   </div>
 
   <div class="overlay hidden" id="endScreen">
@@ -114,10 +122,12 @@ const $=id=>document.getElementById(id);
 const board=$("board"),scoreEl=$("score"),bestEl=$("best"),comboEl=$("combo"),
 timerBar=$("timerBar"),livesEl=$("lives"),flash=$("flash"),app=$("app");
 const BOUNTIES=[["🦄","Spot a unicorn"],["🐶","Dog in a hat"],["🍕","Best pizza slice"],["🚲","Trick on a bike"],["🌈","Double rainbow"],["🐱","Cat doing taxes"],["🎸","Street musician"],["🏄","Perfect wave"],["🍦","Giant ice cream"],["🦉","Owl at noon"],["🚀","Rocket launch"],["🐸","Frog choir"]];
-let state="menu",score=0,best=+(localStorage.getItem("proofsnap-best")||0),lives=3,streak=0,timeLeft=60,elapsed=0,spawnT=0,lastTs=0,snapped=0,goldHit=0;
+let state="menu",score=0,lives=3,streak=0,timeLeft=60,elapsed=0,spawnT=0,lastTs=0,snapped=0,goldHit=0,muted=false,paused=false,loopGen=0;
+let best=0;try{best=Math.max(0,Math.floor(+localStorage.getItem("proofsnap-best"))||0);}catch(e){}
+const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
 bestEl.textContent=best;
 let audio=null;
-function beep(f,d,type){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(.12,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d);}catch(e){}}
+function beep(f,d,type){if(muted)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(.12,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d);}catch(e){}}
 function mult(){return streak>=10?4:streak>=6?3:streak>=3?2:1}
 function hud(){scoreEl.textContent=score;livesEl.textContent="❤️".repeat(Math.max(0,lives))+"🖤".repeat(3-Math.max(0,lives));
  comboEl.textContent=streak>=3?("🔥 "+streak+" streak · x"+mult()):"";}
@@ -125,7 +135,11 @@ function floatText(x,y,txt,bad){const f=document.createElement("div");f.classNam
 function spawn(){
   const r=Math.random(),kind=r<.14?"gold":r<.30?"rug":"bounty";
   const bw=board.clientWidth,bh=board.clientHeight;
-  const x=62+Math.random()*(bw-124),y=76+Math.random()*(bh-150);
+  let x=bw/2,y=bh/2;
+  for(let i=0;i<10;i++){x=56+Math.random()*Math.max(1,bw-112);
+    y=bh>140?70+Math.random()*(bh-140):bh/2;
+    let ok=true;board.querySelectorAll(".card").forEach(c=>{const dx=+c.style.left.slice(0,-2)-x,dy=+c.style.top.slice(0,-2)-y;if(dx*dx+dy*dy<108*108)ok=false;});
+    if(ok)break;}
   const el=document.createElement("div");el.className="card "+kind;el.style.left=x+"px";el.style.top=y+"px";
   let emoji,name,val,life;
   if(kind==="gold"){emoji="🏆";name="GOLDEN BOUNTY";val="50 PTS";life=Math.max(750,1250-elapsed*9);}
@@ -133,10 +147,11 @@ function spawn(){
   else{const b=BOUNTIES[Math.floor(Math.random()*BOUNTIES.length)];emoji=b[0];name=b[1];val="10 PTS";life=Math.max(1050,1900-elapsed*15);}
   el.innerHTML='<svg class="ring" viewBox="0 0 96 118"><rect x="2" y="2" width="92" height="114" rx="15" fill="none" stroke="'+(kind==="rug"?"#ff5a78":"#ffc440")+'" stroke-width="3" stroke-dasharray="412" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="0" to="412" dur="'+(life/1000)+'s" fill="freeze"/></rect></svg><div class="emoji">'+emoji+'</div><div class="name">'+name+'</div><div class="val">'+val+'</div>';
   el.dataset.kind=kind;board.appendChild(el);
-  el._timer=setTimeout(()=>{if(!el.isConnected)return;el.classList.add("miss");setTimeout(()=>el.remove(),300);
-    if(kind!=="rug"&&state==="play"){streak=0;hud();}},life);
+  el._expire=()=>{if(!el.isConnected||el._done)return;el._done=true;el.classList.add("miss");setTimeout(()=>el.remove(),300);
+    if(kind!=="rug"&&state==="play"&&!paused){streak=0;hud();}};
+  el._expiresAt=Date.now()+life;el._timer=setTimeout(el._expire,life);
   el.addEventListener("pointerdown",ev=>{ev.preventDefault();if(state!=="play"||el._done)return;el._done=true;clearTimeout(el._timer);
-    flash.style.transition="none";flash.style.opacity=.55;requestAnimationFrame(()=>{flash.style.transition="opacity .25s";flash.style.opacity=0;});
+    if(!reducedMotion){flash.style.transition="none";flash.style.opacity=.55;}requestAnimationFrame(()=>{flash.style.transition="opacity .25s";flash.style.opacity=0;});
     if(navigator.vibrate)navigator.vibrate(kind==="rug"?[60,40,60]:25);
     if(kind==="rug"){lives--;streak=0;beep(140,.3,"sawtooth");floatText(x,y,"💥 RUGPULL!",true);app.classList.remove("shake");void app.offsetWidth;app.classList.add("shake");}
     else{const base=kind==="gold"?50:10,pts=base*mult();score+=pts;streak++;snapped++;if(kind==="gold")goldHit++;
@@ -144,22 +159,34 @@ function spawn(){
     el.classList.add("hit");setTimeout(()=>el.remove(),230);hud();
     if(lives<=0)endGame();});
 }
-function loop(ts){if(state!=="play")return;const dt=Math.min(.05,(ts-lastTs)/1000||0);lastTs=ts;
+function loop(ts){if(state!=="play"||paused)return;const dt=Math.min(.05,(ts-lastTs)/1000||0);lastTs=ts;
   elapsed+=dt;timeLeft-=dt;timerBar.style.width=Math.max(0,timeLeft/60*100)+"%";
   spawnT-=dt;const interval=Math.max(.40,.80-elapsed*.009);
   if(spawnT<=0){spawn();if(elapsed>22&&Math.random()<.45)spawn();spawnT=interval;}
   if(timeLeft<=0){endGame();return;}
-  requestAnimationFrame(loop);}
+  const g=loopGen;requestAnimationFrame(ts=>{if(g===loopGen)loop(ts);});}
 function clearCards(){board.querySelectorAll(".card,.float").forEach(e=>{clearTimeout(e._timer);e.remove();});}
-function start(){score=0;lives=3;streak=0;timeLeft=60;elapsed=0;spawnT=0;snapped=0;goldHit=0;clearCards();hud();
+function start(){if(state==="play"&&!paused&&performance.now()-start._t<400)return;start._t=performance.now();paused=false;$("pauseScreen").classList.add("hidden");score=0;lives=3;streak=0;timeLeft=60;elapsed=0;spawnT=0;snapped=0;goldHit=0;clearCards();hud();
   timerBar.style.width="100%";$("startScreen").classList.add("hidden");$("endScreen").classList.add("hidden");
-  state="play";lastTs=performance.now();spawn();spawn();spawn();requestAnimationFrame(loop);}
+  state="play";lastTs=performance.now();const g=++loopGen;spawn();spawn();spawn();requestAnimationFrame(ts=>{if(g===loopGen)loop(ts);});}
 function endGame(){if(state!=="play")return;state="over";clearCards();
-  if(score>best){best=score;localStorage.setItem("proofsnap-best",best);bestEl.textContent=best;}
+  if(score>best){best=score;try{localStorage.setItem("proofsnap-best",best);}catch(e){}bestEl.textContent=best;}
   $("finalScore").textContent=score;
   $("endMsg").textContent=score>=900?"🏆 Contributors voted: BEST CLAIM!":score>=550?"🥈 So close — the pot nearly yours.":score>=300?"📸 Solid proof, hunter.":"🌱 Every legend starts with one snap.";
   $("endStats").textContent="Snapped "+snapped+" bounties · "+goldHit+" golden · best "+best;
   $("endScreen").classList.remove("hidden");beep(520,.25,"triangle");setTimeout(()=>beep(780,.3,"triangle"),160);}
+function setPaused(p){if(state!=="play"||paused===p)return;paused=p;
+  board.querySelectorAll(".card").forEach(el=>{const svg=el.querySelector("svg");
+    if(p){clearTimeout(el._timer);el._remain=Math.max(0,el._expiresAt-Date.now());if(svg&&svg.pauseAnimations)svg.pauseAnimations();}
+    else if(!el._done){el._expiresAt=Date.now()+el._remain;el._timer=setTimeout(el._expire,el._remain);if(svg&&svg.unpauseAnimations)svg.unpauseAnimations();}});
+  $("pauseScreen").classList.toggle("hidden",!p);
+  if(!p){lastTs=performance.now();const g=++loopGen;requestAnimationFrame(ts=>{if(g===loopGen)loop(ts);});}}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)setPaused(true);});
+addEventListener("resize",()=>{const bw=board.clientWidth,bh=board.clientHeight;
+  board.querySelectorAll(".card").forEach(el=>{el.style.left=Math.min(Math.max(52,+el.style.left.slice(0,-2)),Math.max(52,bw-52))+"px";
+    el.style.top=Math.min(Math.max(62,+el.style.top.slice(0,-2)),Math.max(62,bh-62))+"px";});});
+$("resumeBtn").addEventListener("click",()=>setPaused(false));
+$("muteBtn").addEventListener("click",()=>{muted=!muted;$("muteBtn").textContent=muted?"🔇":"🔊";});
 $("startBtn").addEventListener("click",start);
 $("againBtn").addEventListener("click",start);
 hud();
